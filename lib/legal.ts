@@ -15,7 +15,7 @@ export type LegalSection = { heading: string; paragraphs?: string[]; items?: str
 export type LegalDocument = { lang: "ms" | "en"; title: string; updated: string; sections: LegalSection[] };
 
 /** Date the wording was last changed. */
-const UPDATED = { ms: "Dikemas kini pada 12 November 2026", en: "Last updated 12 November 2026" };
+const UPDATED = { ms: "Dikemas kini pada 17 November 2026", en: "Last updated 17 November 2026" };
 
 function facts(content: SiteContent) {
   return {
@@ -48,6 +48,7 @@ export function privacyNotice(content: SiteContent): LegalDocument[] {
             "Borang pertanyaan: nama, nombor telefon, alamat e-mel, pakej yang anda minati dan mesej anda.",
             "Borang tempahan: maklumat yang sama, serta tarikh berlepas pilihan anda, bilangan peserta bagi setiap jenis harga dan nota anda.",
             "Semakan “Saya manusia” (hCaptcha) pada borang memproses maklumat teknikal tentang peranti dan pelayar anda untuk membezakan manusia daripada robot.",
+            "Statistik lawatan: Vercel Web Analytics mengira lawatan ke laman web ini tanpa nama — halaman yang dibuka, laman web yang membawa anda ke sini, negara dan bandar, serta jenis peranti dan pelayar. Ia tidak menggunakan kuki dan tidak dikaitkan dengan anda atau alamat IP anda.",
             "Apabila anda menghubungi kami melalui WhatsApp, telefon atau e-mel: maklumat yang anda berikan dalam perbualan itu.",
           ],
           paragraphs: [
@@ -68,7 +69,7 @@ export function privacyNotice(content: SiteContent): LegalDocument[] {
             "Maklumat anda dilihat oleh staf Moghul Travel & Tours yang menguruskan pertanyaan dan tempahan. Ia juga diproses oleh pembekal perkhidmatan yang menjalankan laman web ini:",
           ],
           items: [
-            "Vercel: pengehosan laman web.",
+            "Vercel: pengehosan laman web dan statistik lawatan tanpa nama.",
             "Supabase: pangkalan data dan storan gambar.",
             "Resend: penghantaran e-mel pemberitahuan kepada staf kami apabila borang dihantar.",
             "hCaptcha: semakan anti-robot pada borang.",
@@ -121,6 +122,7 @@ export function privacyNotice(content: SiteContent): LegalDocument[] {
             "Inquiry form: your name, phone number, email address, the package you are interested in and your message.",
             "Booking form: the same details, plus your chosen departure date, the number of travellers for each price type and your notes.",
             "The “I am human” check (hCaptcha) on the forms processes technical information about your device and browser to tell people from robots.",
+            "Visit statistics: Vercel Web Analytics counts visits to this website anonymously — which pages are opened, the website that brought you here, the country and city, and the type of device and browser. It uses no cookies and is not linked to you or your IP address.",
             "When you contact us by WhatsApp, phone or email: whatever you tell us in that conversation.",
           ],
           paragraphs: [
@@ -141,7 +143,7 @@ export function privacyNotice(content: SiteContent): LegalDocument[] {
             "Your information is seen by the Moghul Travel & Tours staff who handle inquiries and bookings. It is also processed by the service providers that run this website:",
           ],
           items: [
-            "Vercel: website hosting.",
+            "Vercel: website hosting and the anonymous visit statistics.",
             "Supabase: database and photo storage.",
             "Resend: sends our staff an email alert when a form is submitted.",
             "hCaptcha: the anti-robot check on the forms.",

@@ -630,6 +630,16 @@ No. 1273862-K, MOTAC licence KPK/LN 9109.
   no revalidation needed.
 - Vercel functions run in `sin1` (Singapore, vercel.json) next to the
   Supabase DB (ap-southeast-1) — don't remove that.
+- Vercel Web Analytics (2026-11-17, Naufal's request): `<Analytics />` from
+  `@vercel/analytics/next` (v2) in app/(public)/layout.tsx only — never the
+  root layout, so admin pages (and the token in a set-password link) are
+  not sent. Cookieless, anonymous page views grouped by route
+  (`/packages/[slug]`). It must be switched on in the Vercel project's
+  Analytics tab; v2 then serves its script and intake from random paths on
+  this domain, which the security policy already allows (no CSP change).
+  Hobby: 50,000 events a month across the team, a one-month reporting
+  window, no custom events; over the limit collection pauses (never
+  billed). Named in the privacy notice (lib/legal.ts, both languages).
 - Categories (enum PackageCategory): UMRAH_ZIARAH, OUTBOUND (tours abroad),
   INBOUND (tours within Malaysia), CRUISE — set by the owner on 2026-09-26,
   replacing GROUP_TOUR/DOMESTIC (renamed in place by migration
@@ -1054,9 +1064,11 @@ asked for), this file wins. The "where this stands" notes are as checked on
     has not confirmed them yet. Still missing: a refund / cancellation policy, whose
     wording is the owner's — never invent one.
   - Cookies: only functional ones (`lang`, the admin session, hCaptcha on
-    the forms). No analytics or ad pixels, so no consent banner is needed
-    today; adding analytics or a pixel changes that.
-  - Third parties that see visitor data: Vercel (hosting), Supabase
+    the forms). Vercel Web Analytics (since 2026-11-17) sets no cookies,
+    and there are no ad pixels, so no consent banner is needed today;
+    adding a cookie-based tracker or a pixel changes that.
+  - Third parties that see visitor data: Vercel (hosting, anonymous visit
+    statistics), Supabase
     (database, photos), Resend (email), hCaptcha, the Google Maps embed. A
     privacy page should name them. Fonts are self-hosted by next/font.
   - Already in good shape: no invented reviews (rule above), claims limited

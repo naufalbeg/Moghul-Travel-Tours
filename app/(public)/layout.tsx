@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import { preconnect } from "react-dom";
 import { AnnouncementBar } from "@/components/public/announcement-bar";
 import { ContactBar } from "@/components/public/contact-bar";
@@ -30,6 +31,10 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
         <SiteFooter content={content} />
         <ContactBar content={content} />
       </div>
+      {/* Vercel Web Analytics: anonymous page-view counts, no cookies. Public
+          pages only, so admin addresses (and the token in a set-password
+          link) never leave the site. Named in the privacy notice. */}
+      <Analytics />
     </I18nProvider>
   );
 }
