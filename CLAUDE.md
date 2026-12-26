@@ -535,6 +535,20 @@ No. 1273862-K, MOTAC licence KPK/LN 9109.
   Inquiries list: "Booking request" badge, "Departs … · N pax", and a
   traveller/price table on the detail page. Form errors are codes shared
   with the inquiry form (`FormErrorCode` → dictionary `client.formErrors`).
+- When sending goes wrong (2026-12-27; both forms, shared pieces in
+  form-fields.tsx): no answer from the server (lost connection, crash) is
+  caught and shown as the "sendFailed" banner with everything typed still
+  there — never call a form's server action without that try/catch, or the
+  page is replaced by Next's error screen. If hCaptcha can't load (its error,
+  or 15 seconds without a box) the form says so and offers "Cuba lagi" and
+  WhatsApp. `useProblemFocus` moves focus to the first marked field, or to the
+  banner; filled-in contact fields are also checked as they are left.
+- Child and infant prices sit behind "Tambah kanak-kanak atau bayi" when there
+  are two or more. The counters are text fields with a number keypad, not
+  type="number" (which kept "02" and drew its own arrows). The thank-you
+  message repeats the travellers and estimated total.
+- Open, for the owner: whether email should stay required, and whether the
+  form should point out room mismatches (one person in "Dewasa Twin").
 
 ## SEO
 - app/sitemap.ts (dynamic, includes published packages and the two legal

@@ -167,6 +167,7 @@ export default async function ContactPage() {
               packages={packages.map((p) => p.title)}
               initialPackage={GENERAL_INQUIRY}
               whatsappUrl={whatsappHref(content, t.whatsapp.sentMessage)}
+              helpUrl={whatsappHref(content, t.whatsapp.askTrip)}
             />
           </div>
         </div>

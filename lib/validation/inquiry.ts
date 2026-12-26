@@ -24,10 +24,12 @@ export type FormErrorCode =
   | "paxRequired"
   | "paxTooMany"
   | "captcha"
+  | "captchaLoading"
+  | "captchaUnavailable"
   | "invalid";
 
 /** Banner messages above a form. */
-export type FormBannerCode = "checkFields" | "captchaFailed" | "bookingUnavailable" | "pageOutdated";
+export type FormBannerCode = "checkFields" | "captchaFailed" | "bookingUnavailable" | "pageOutdated" | "sendFailed";
 
 export const code = (c: FormErrorCode) => c;
 
@@ -45,6 +47,12 @@ export const contactFields = {
     }, code("phoneIncomplete")),
   email: z.email(code("emailInvalid")).max(120, code("emailInvalid")),
 };
+
+/** One contact field on its own, for checking it as the visitor leaves it. */
+export function checkContactField(key: keyof typeof contactFields, value: string) {
+  const result = contactFields[key].safeParse(value);
+  return result.success ? undefined : (result.error.issues[0].message as FormErrorCode);
+}
 
 /** Optional free text (inquiry message, booking notes). */
 export const messageField = z.string(code("invalid")).trim().max(2000, code("messageTooLong"));

@@ -36,6 +36,7 @@ export default async function InquirePage({ searchParams }: PageProps<"/inquire"
           packages={packages.map((p) => p.title)}
           initialPackage={selected}
           whatsappUrl={whatsappHref(content, t.whatsapp.sentInquiry)}
+          helpUrl={whatsappHref(content, t.whatsapp.askTrip)}
         />
 
         <aside className="rounded-xl bg-canvas p-6 mid:sticky mid:top-[112px]">
