@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { createBannerImageUploads, moveBannerImage, saveBannerImage } from "@/app/admin/(portal)/banners/actions";
 import { ImageCropDialog, type CropJob, type CropShape } from "@/components/admin/image-crop-dialog";
+import { orLost } from "@/components/admin/safe-save";
 import { AlertCircleIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "@/components/ui/icons";
 import { bannerSlot } from "@/lib/banners";
 import { IMAGE_BUCKETS, ORIGINAL_IMAGE_MAX_BYTES, isAllowedImageType } from "@/lib/storage-config";
@@ -69,7 +70,7 @@ export function BannerPhotoAdder({ banner, room }: { banner: string; room: numbe
     finishJob(job);
     setUploading((n) => n + 1);
     try {
-      const prepared = await createBannerImageUploads(banner, [{ type: file.type, size: file.size }]);
+      const prepared = await orLost(createBannerImageUploads(banner, [{ type: file.type, size: file.size }]));
       if (!prepared.ok) return setNotice(prepared.message);
       const target = prepared.uploads[0];
       const { error } = await createClient()
@@ -79,7 +80,7 @@ export function BannerPhotoAdder({ banner, room }: { banner: string; room: numbe
         console.error("Banner upload failed", error);
         return setNotice("A photo didn't upload. Please try again.");
       }
-      const saved = await saveBannerImage(banner, target.path);
+      const saved = await orLost(saveBannerImage(banner, target.path));
       if (!saved.ok) setNotice(saved.message);
     } finally {
       setUploading((n) => n - 1);
@@ -143,9 +144,11 @@ export function BannerPhotoAdder({ banner, room }: { banner: string; room: numbe
 /** ← → buttons that move a photo one place in its slideshow. */
 export function BannerPhotoMove({ id, isFirst, isLast }: { id: string; isFirst: boolean; isLast: boolean }) {
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const move = (direction: "earlier" | "later") =>
     startTransition(async () => {
-      await moveBannerImage(id, direction);
+      const result = await orLost(moveBannerImage(id, direction));
+      setError(result.ok ? null : (result.message ?? "Couldn't move this photo."));
     });
   const button =
     "flex size-9 items-center justify-center rounded-lg border border-field bg-white text-primary-dark hover:border-primary disabled:opacity-35";
@@ -157,6 +160,7 @@ export function BannerPhotoMove({ id, isFirst, isLast }: { id: string; isFirst: 
       <button type="button" onClick={() => move("later")} disabled={isLast || pending} aria-label="Show later" className={button}>
         <ChevronRightIcon className="size-4" />
       </button>
+      {error && <p className="self-center text-sm font-semibold text-danger">{error}</p>}
     </div>
   );
 }

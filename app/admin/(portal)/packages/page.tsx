@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { z } from "zod";
 import { DeletePackageButton } from "@/components/admin/delete-package-button";
 import { Alert } from "@/components/ui/alert";
 import { PageHeader, primaryButton, rowButton } from "@/components/admin/field";
@@ -18,12 +19,14 @@ function param(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
 }
 
-/** AdminPackageListPage [PKG-MTT-002-003]: status tabs, a title search, then the table. */
+/** AdminPackageListPage [PKG-MTT-002-003]: status tabs, a search (title, admin note), then the table. */
 export default async function AdminPackagesPage({ searchParams }: PageProps<"/admin/packages">) {
   await requireAdmin();
   const params = await searchParams;
   const published = param(params.published);
   const saved = param(params.saved);
+  // The package just saved, to link back to: drafts are listed after everything published.
+  const savedId = z.uuid().safeParse(param(params.id)).data;
 
   const query = param(params.q)?.trim() || undefined;
   const show = param(params.show) === "published" ? "PUBLISHED" : param(params.show) === "drafts" ? "DRAFT" : undefined;
@@ -45,7 +48,13 @@ export default async function AdminPackagesPage({ searchParams }: PageProps<"/ad
     where: {
       deletedAt: null,
       ...(show && { status: show }),
-      ...(query && { title: { contains: query, mode: "insensitive" } }),
+      // The admin note holds partners' own codes ("Suka Kembara: SBF04-MH").
+      ...(query && {
+        OR: [
+          { title: { contains: query, mode: "insensitive" } },
+          { adminNote: { contains: query, mode: "insensitive" } },
+        ],
+      }),
     },
     orderBy: [{ status: "desc" }, { updatedAt: "desc" }],
     select: {
@@ -84,6 +93,14 @@ export default async function AdminPackagesPage({ searchParams }: PageProps<"/ad
             {published
               ? "It's now visible on the public website."
               : "Drafts are hidden from visitors until you publish them."}
+            {savedId && (
+              <>
+                {" "}
+                <Link href={`/admin/packages/${savedId}/edit`} className="font-bold underline underline-offset-2">
+                  {published ? "Edit it again" : "Continue editing"}
+                </Link>
+              </>
+            )}
           </Alert>
         </div>
       )}
@@ -106,7 +123,7 @@ export default async function AdminPackagesPage({ searchParams }: PageProps<"/ad
           <form action="/admin/packages" role="search" className="flex w-full gap-2 pb-2 sm:w-auto">
             {show && <input type="hidden" name="show" value={show === "PUBLISHED" ? "published" : "drafts"} />}
             <label htmlFor="package-search" className="sr-only">
-              Search packages by title
+              Search packages by title or admin note
             </label>
             <input
               id="package-search"
@@ -114,7 +131,7 @@ export default async function AdminPackagesPage({ searchParams }: PageProps<"/ad
               type="search"
               defaultValue={query}
               key={query ?? ""}
-              placeholder="Search by title"
+              placeholder="Search title or admin note"
               className="min-h-10 w-full rounded-lg border-[1.5px] border-field bg-white px-3.5 text-meta sm:w-64"
             />
             <button type="submit" className={rowButton}>
@@ -129,7 +146,7 @@ export default async function AdminPackagesPage({ searchParams }: PageProps<"/ad
         <div className="rounded-xl border border-line bg-white px-6 py-12 text-center">
           <h2 className="mb-2 text-lg">No packages match</h2>
           <p className="mb-5 text-muted">
-            {query ? `Nothing has “${query}” in its title${show ? " in this list" : ""}.` : "This list is empty."}
+            {query ? `Nothing has “${query}” in its title or admin note${show ? " in this list" : ""}.` : "This list is empty."}
           </p>
           <Link href="/admin/packages" className="text-sm font-bold text-primary hover:underline">
             Show all packages

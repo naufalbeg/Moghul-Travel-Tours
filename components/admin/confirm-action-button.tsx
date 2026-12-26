@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
+import { orLost } from "@/components/admin/safe-save";
 
 export type ActionResult = { ok: boolean; message?: string };
 
@@ -39,7 +40,7 @@ export function ConfirmActionButton({
   function run() {
     setError(null);
     startTransition(async () => {
-      const result = await action();
+      const result = await orLost(action());
       if (result.ok) dialogRef.current?.close();
       else setError(result.message ?? "Something went wrong. Please try again.");
     });

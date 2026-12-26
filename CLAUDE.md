@@ -445,8 +445,14 @@ No. 1273862-K, MOTAC licence KPK/LN 9109.
 - Admin editor: /admin/content → updateSiteContent (writes only changed
   keys, audit action UPDATE_CONTENT). Validation in
   lib/validation/site-content.ts (Malaysian phone, https:// links).
-- The unsaved-changes warning covers reloads/closing the tab; in-app
-  sidebar links don't trigger it (Next client navigation).
+- Every admin form uses components/admin/safe-save.ts (2026-12-27), and any
+  new one should too: `useUnsavedGuard(dirty && !pending)` asks before
+  leaving by reload, menu or other link, Cancel or Log out (the browser's
+  Back button can't be stopped); `orLost(action(...))` turns a lost
+  connection into an ordinary error with everything typed still there. It
+  passes on redirect(), which reaches the browser as a thrown error after a
+  good save — a plain try/catch would report every save as failed.
+- The admin is used on computers only (Naufal, 2026-12-27): no phone checks.
 
 ## Testimonials, Gallery, Announcements
 - Testimonials: /admin/testimonials (+ /new, /[id]/edit), public
@@ -632,6 +638,9 @@ No. 1273862-K, MOTAC licence KPK/LN 9109.
   none). Never public: public queries `select` their fields, and
   getPublishedPackage (the one `include`) has `omit: { adminNote: true }` —
   keep it that way in any new public query.
+- The package list's search looks in titles and admin notes (partners' codes,
+  e.g. "Suka Kembara: SBF04-MH"). After saving, the message links back to
+  that package (`?saved=…&id=…`), since drafts are listed last.
 - Audit actions: CREATE_PACKAGE, UPDATE_PACKAGE, PUBLISH_PACKAGE,
   UNPUBLISH_PACKAGE, DELETE_PACKAGE.
 - Client components must not export helpers that server code calls (Next

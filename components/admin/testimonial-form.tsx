@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveTestimonial } from "@/app/admin/(portal)/testimonials/actions";
 import { Field, FieldError, centeredPage, describedBy, fieldClass, primaryButton } from "@/components/admin/field";
+import { SAVE_UNCONFIRMED, orLost, useUnsavedGuard } from "@/components/admin/safe-save";
 import { Alert } from "@/components/ui/alert";
 import { validateTestimonial, type TestimonialErrors, type TestimonialInput } from "@/lib/validation/testimonial";
 
@@ -22,6 +23,9 @@ export function TestimonialForm({ id, initial }: { id: string | null; initial: T
   const [errors, setErrors] = useState<TestimonialErrors>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const start = initial ?? EMPTY_TESTIMONIAL;
+  const dirty = (Object.keys(values) as (keyof typeof values)[]).some((k) => values[k] !== start[k]);
+  useUnsavedGuard(dirty && !pending);
 
   const set = <K extends keyof TestimonialInput>(key: K, value: TestimonialInput[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
@@ -37,7 +41,7 @@ export function TestimonialForm({ id, initial }: { id: string | null; initial: T
     const check = validateTestimonial(values);
     if (!check.ok) return fail(check.errors);
     startTransition(async () => {
-      const result = await saveTestimonial(id, values);
+      const result = await orLost(saveTestimonial(id, values), SAVE_UNCONFIRMED);
       fail(result.errors ?? {}, result.message); // success redirects instead
     });
   }

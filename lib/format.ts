@@ -1,16 +1,15 @@
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 
-const ringgit = new Intl.NumberFormat("en-MY", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
+const ringgit = new Intl.NumberFormat("en-MY", { maximumFractionDigits: 0 });
+const ringgitAndSen = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
- * 9800 → "RM 9,800". Accepts Prisma Decimals. The space is a non-breaking
+ * 9800 → "RM 9,800", 1234.5 → "RM 1,234.50". Accepts Prisma Decimals. The space is a non-breaking
  * one, so a price never splits across two lines ("RM" / "9,800").
  */
 export function formatPrice(value: number | { toString(): string }) {
-  return `RM\u00a0${ringgit.format(Number(value.toString()))}`;
+  const amount = Number(value.toString());
+  return `RM\u00a0${(Number.isInteger(amount) ? ringgit : ringgitAndSen).format(amount)}`;
 }
 
 /**

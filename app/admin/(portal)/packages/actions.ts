@@ -174,7 +174,7 @@ export async function savePackage(
 
   revalidatePath("/admin/packages");
   const notice = saved.status === "PUBLISHED" ? "published" : "saved";
-  redirect(`/admin/packages?${notice}=${encodeURIComponent(saved.title)}`);
+  redirect(`/admin/packages?${notice}=${encodeURIComponent(saved.title)}&id=${saved.id}`);
 }
 
 /** deletePackage — REQ-MTT-002-007. Soft delete: hidden everywhere, row kept for audit. */

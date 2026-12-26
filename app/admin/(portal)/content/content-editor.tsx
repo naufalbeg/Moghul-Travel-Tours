@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Alert } from "@/components/ui/alert";
 import { AlertCircleIcon, ExternalIcon } from "@/components/ui/icons";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/lib/site-content";
 import { validateSiteContent, type ContentErrors } from "@/lib/validation/site-content";
 import { updateSiteContent } from "./actions";
+import { SAVE_UNCONFIRMED, orLost, useUnsavedGuard } from "@/components/admin/safe-save";
 
 type Field = {
   key: SiteContentKey;
@@ -150,12 +151,7 @@ export function ContentEditor({ initial }: { initial: SiteContent }) {
   const dirty = (Object.keys(values) as SiteContentKey[]).some((k) => values[k] !== saved[k]);
 
   // SRS A1: warn before leaving with unsaved changes.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedGuard(dirty);
 
   function fail(found: ContentErrors) {
     const count = Object.keys(found).length;
@@ -168,10 +164,13 @@ export function ContentEditor({ initial }: { initial: SiteContent }) {
     const check = validateSiteContent(values);
     if (!check.ok) return fail(check.errors);
     startTransition(async () => {
-      const result = await updateSiteContent(values);
+      const result = await orLost(updateSiteContent(values), SAVE_UNCONFIRMED);
       if (!result.ok) {
         if (result.errors) fail(result.errors);
-        else setBanner({ tone: "error", title: result.message });
+        else {
+          setBanner({ tone: "error", title: result.message });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         return;
       }
       setErrors({});

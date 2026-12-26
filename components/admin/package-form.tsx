@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { savePackage } from "@/app/admin/(portal)/packages/actions";
 import { PackageImageField, type ImageItem } from "@/components/admin/package-image-field";
 import { PointListField } from "@/components/admin/point-list-field";
+import { SAVE_UNCONFIRMED, orLost, useUnsavedGuard } from "@/components/admin/safe-save";
 import { Alert } from "@/components/ui/alert";
 import { AlertCircleIcon, LockIcon } from "@/components/ui/icons";
 import type { DepartureAvailability, PackageAvailability, PackageCategory } from "@/generated/prisma/enums";
@@ -148,12 +149,7 @@ export function PackageForm({
   const [pending, startTransition] = useTransition();
 
   // Warn before leaving with unsaved changes (older users, long form).
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedGuard(dirty && !pending);
 
   function update<K extends keyof PackageFormState>(key: K, value: PackageFormState[K]) {
     setDirty(true);
@@ -219,10 +215,8 @@ export function PackageForm({
       return;
     }
     startTransition(async () => {
-      setDirty(false);
-      const result = await savePackage(packageId, data, intent);
+      const result = await orLost(savePackage(packageId, data, intent), SAVE_UNCONFIRMED);
       // Success redirects to the list; we only get here on failure.
-      setDirty(true);
       if (result.errors) showErrors(result.errors, intent);
       else {
         setErrors({});
@@ -255,9 +249,6 @@ export function PackageForm({
     <div className="flex flex-wrap items-center gap-2.5">
       <Link
         href="/admin/packages"
-        onClick={(e) => {
-          if (dirty && !window.confirm("You have unsaved changes. Leave without saving?")) e.preventDefault();
-        }}
         className="flex min-h-11 items-center px-4 text-fine font-semibold text-muted hover:text-ink"
       >
         Cancel

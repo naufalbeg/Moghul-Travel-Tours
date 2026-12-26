@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { deletePackage } from "@/app/admin/(portal)/packages/actions";
 import { TrashIcon } from "@/components/ui/icons";
+import { orLost } from "@/components/admin/safe-save";
 
 /** Delete with a confirmation dialog (SRS A3: confirm before deleting). */
 export function DeletePackageButton({ id, title }: { id: string; title: string }) {
@@ -13,7 +14,7 @@ export function DeletePackageButton({ id, title }: { id: string; title: string }
   function confirmDelete() {
     setError(null);
     startTransition(async () => {
-      const result = await deletePackage(id);
+      const result = await orLost(deletePackage(id));
       if (result.ok) dialogRef.current?.close();
       else setError(result.message ?? "Couldn't delete this package.");
     });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveAnnouncement } from "@/app/admin/(portal)/announcements/actions";
 import { Field, centeredPage, describedBy, fieldClass, primaryButton } from "@/components/admin/field";
+import { SAVE_UNCONFIRMED, orLost, useUnsavedGuard } from "@/components/admin/safe-save";
 import { Alert } from "@/components/ui/alert";
 import { MegaphoneIcon } from "@/components/ui/icons";
 import {
@@ -20,6 +21,9 @@ export function AnnouncementForm({ id, initial }: { id: string | null; initial: 
   const [errors, setErrors] = useState<AnnouncementErrors>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const start = initial ?? EMPTY;
+  const dirty = (Object.keys(values) as (keyof typeof values)[]).some((k) => values[k] !== start[k]);
+  useUnsavedGuard(dirty && !pending);
 
   const set = (key: keyof AnnouncementInput, value: string) => setValues((v) => ({ ...v, [key]: value }));
 
@@ -34,7 +38,7 @@ export function AnnouncementForm({ id, initial }: { id: string | null; initial: 
     const check = validateAnnouncement(values);
     if (!check.ok) return fail(check.errors);
     startTransition(async () => {
-      const result = await saveAnnouncement(id, values);
+      const result = await orLost(saveAnnouncement(id, values), SAVE_UNCONFIRMED);
       fail(result.errors ?? {}, result.message); // success redirects instead
     });
   }

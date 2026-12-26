@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type DragEvent } from "react";
 import { createGalleryImageUploads, saveGalleryImages } from "@/app/admin/(portal)/gallery/actions";
 import { Field, describedBy, fieldClass } from "@/components/admin/field";
+import { orLost } from "@/components/admin/safe-save";
 import { Alert } from "@/components/ui/alert";
 import { UploadIcon } from "@/components/ui/icons";
 import { IMAGE_BUCKETS, IMAGE_MAX_BYTES, MAX_GALLERY_BATCH, isAllowedImageType } from "@/lib/storage-config";
@@ -48,7 +49,7 @@ export function GalleryUploader({ existingTags }: { existingTags: string[] }) {
     }
 
     setStatus({ kind: "working", text: "Preparing upload…" });
-    const prepared = await createGalleryImageUploads(files.map((f) => ({ type: f.type, size: f.size })));
+    const prepared = await orLost(createGalleryImageUploads(files.map((f) => ({ type: f.type, size: f.size }))));
     if (!prepared.ok) {
       setStatus({ kind: "error", text: prepared.message });
       return;
@@ -72,7 +73,7 @@ export function GalleryUploader({ existingTags }: { existingTags: string[] }) {
       setStatus({ kind: "error", text: "The upload failed. Please check your connection and try again." });
       return;
     }
-    const saved = await saveGalleryImages(tag, uploaded);
+    const saved = await orLost(saveGalleryImages(tag, uploaded));
     if (!saved.ok) {
       setStatus({ kind: "error", text: saved.message });
       return;

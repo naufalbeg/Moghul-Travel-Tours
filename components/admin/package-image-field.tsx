@@ -5,6 +5,7 @@
 import { useState, type DragEvent } from "react";
 import { createPackageImageUploads } from "@/app/admin/(portal)/packages/actions";
 import { ImageCropDialog, type CropJob } from "@/components/admin/image-crop-dialog";
+import { orLost } from "@/components/admin/safe-save";
 import { AlertCircleIcon, CloseIcon, UploadIcon } from "@/components/ui/icons";
 import {
   CROPPED_IMAGE_MAX_WIDTH,
@@ -268,7 +269,10 @@ export function PackageImageField({ images, onChange, error }: Props) {
 }
 
 async function upload(file: File): Promise<{ ok: true; path: string } | { ok: false; message: string }> {
-  const prepared = await createPackageImageUploads([{ type: file.type, size: file.size }]);
+  const prepared = await orLost(
+    createPackageImageUploads([{ type: file.type, size: file.size }]),
+    "A photo didn't upload. Check your internet connection and try again.",
+  );
   if (!prepared.ok) return { ok: false, message: prepared.message };
   const target = prepared.uploads[0];
   const { error } = await createClient()

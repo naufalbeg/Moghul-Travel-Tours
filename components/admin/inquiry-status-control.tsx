@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { updateInquiryStatus } from "@/app/admin/(portal)/inquiries/actions";
 import type { InquiryStatus } from "@/generated/prisma/enums";
 import { INQUIRY_STATUS, INQUIRY_STATUS_ORDER } from "@/lib/inquiry-labels";
+import { orLost } from "@/components/admin/safe-save";
 
 /** Status update control for the inquiry detail view (REQ-MTT-003-008). */
 export function InquiryStatusControl({ id, status }: { id: string; status: InquiryStatus }) {
@@ -14,7 +15,7 @@ export function InquiryStatusControl({ id, status }: { id: string; status: Inqui
     if (next === status) return;
     setError(null);
     startTransition(async () => {
-      const result = await updateInquiryStatus(id, next);
+      const result = await orLost(updateInquiryStatus(id, next));
       if (!result.ok) setError(result.message ?? "Couldn't update the status.");
     });
   }

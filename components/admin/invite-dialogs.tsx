@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { inviteAdmin, resendInvite, type InviteResult } from "@/app/admin/(portal)/users/actions";
 import { Field, describedBy, fieldClass } from "@/components/admin/field";
+import { orLost } from "@/components/admin/safe-save";
 import { Alert } from "@/components/ui/alert";
 import { AlertCircleIcon, CheckCircleIcon, CloseIcon, PlusIcon } from "@/components/ui/icons";
 
@@ -74,7 +75,7 @@ export function AddAdminButton() {
 
   function submit() {
     startTransition(async () => {
-      const r = await inviteAdmin(values);
+      const r = await orLost(inviteAdmin(values));
       if (r.ok) {
         setResult(r);
         router.refresh();
@@ -177,7 +178,7 @@ export function ResendInviteButton({ userId }: { userId: string }) {
 
   function resend() {
     startTransition(async () => {
-      const r = await resendInvite(userId);
+      const r = await orLost(resendInvite(userId));
       setResult(r);
       dialogRef.current?.showModal();
       if (r.ok) router.refresh();
