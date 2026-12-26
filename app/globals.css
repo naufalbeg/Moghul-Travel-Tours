@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Claude Code skills hold example class names; keep them out of the site's CSS. */
+@source not "../.claude";
+@source not "../.agents";
+
 /*
  * Design tokens — from the approved redesign mockup
  * ("Web Mockups/moghul-homepage-mockup-v6.html").

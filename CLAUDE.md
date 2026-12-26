@@ -750,6 +750,27 @@ No. 1273862-K, MOTAC licence KPK/LN 9109.
   its accessibility, type, layout, forms and writing advice only. Its iOS look
   (system font, 17px text, Liquid Glass, bottom tab bar, automatic dark mode)
   and its assets/apple-style.css don't replace our design system.
+- design-taste-frontend (Taste Skill 2.6.0) and modern-web-design, added
+  2026-12-27, both MIT. The first is the compact build of
+  github.com/leonxlnx/taste-skill (commit 033b4aa, `node tools/pack.mjs`):
+  the full kit is 121 MB and adds a Stop hook that runs a script after every
+  reply, so don't replace it with that. It writes to `.taste-skill/`
+  (gitignored). The second is one of 23 skills in
+  github.com/freshtechbro/claudedesignskills (commit 1da73fe); the rest are
+  3D, game and animation libraries this site doesn't use. Use both for
+  critique and ideas on new pages: no random layouts or fonts on existing
+  pages, no custom cursors, glass, parallax or new animation libraries.
+- Also added 2026-12-27: vercel-react-best-practices and
+  vercel-react-view-transitions (github.com/vercel-labs/agent-skills, commit
+  18e8440, MIT), ui-typography (bencium/bencium-marketplace, 00261c1, MIT) and
+  frontend-design (anthropics/skills, 719bc4d, Apache-2.0). The installed
+  Next.js docs (AGENTS.md) win over the Vercel rules. The view-transitions
+  skill advises against sliding between tabs; our category tabs slide on
+  purpose. ui-typography says to fix text silently: apply it to new text only,
+  and never restyle the owner's copy or drop link underlines because of it.
+- ESLint skips `.claude/` and `.agents/` (eslint.config.mjs), and so does
+  Tailwind (`@source not` in app/globals.css): it was turning example class
+  names in the skills into 11 KB of unused CSS.
 
 ## Redesign (built, merged and live, 2026-11-12)
 - Why: Naufal finds the current public site looks "AI-made / vibe-coded" —
