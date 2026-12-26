@@ -51,3 +51,7 @@ next-env.d.ts
 
 # Python bytecode from running skill scripts
 __pycache__/
+
+# apple-design skill: includes Apple's own guideline text, which its MIT license
+# doesn't cover, so it stays local (from github.com/dickwu/apple-design-skill)
+/.claude/skills/apple-design/

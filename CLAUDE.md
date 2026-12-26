@@ -640,6 +640,10 @@ No. 1273862-K, MOTAC licence KPK/LN 9109.
   Hobby: 50,000 events a month across the team, a one-month reporting
   window, no custom events; over the limit collection pauses (never
   billed). Named in the privacy notice (lib/legal.ts, both languages).
+  Checked live 2026-11-17: script and `POST …/view` (200) on moghultt.com,
+  nothing blocked. The script ignores automated browsers (a "HeadlessChrome"
+  user agent / navigator.webdriver), so a Playwright test only sees page
+  views after spoofing both — bots don't use up the quota.
 - Categories (enum PackageCategory): UMRAH_ZIARAH, OUTBOUND (tours abroad),
   INBOUND (tours within Malaysia), CRUISE — set by the owner on 2026-09-26,
   replacing GROUP_TOUR/DOMESTIC (renamed in place by migration
@@ -739,6 +743,13 @@ No. 1273862-K, MOTAC licence KPK/LN 9109.
   them in by hand from the folder above.
 - impeccable downloads its engine from github.com/pbakaus/impeccable releases
   on first use (checksum-verified, cached in ~/.impeccable).
+- apple-design (added 2026-12-27 from github.com/dickwu/apple-design-skill,
+  commit 1a49b22): design reviews against Apple's Human Interface Guidelines.
+  Gitignored, because it carries Apple's own guideline text and this repo is
+  public; its evals, tests and plugin copy were left out. For this site use
+  its accessibility, type, layout, forms and writing advice only. Its iOS look
+  (system font, 17px text, Liquid Glass, bottom tab bar, automatic dark mode)
+  and its assets/apple-style.css don't replace our design system.
 
 ## Redesign (built, merged and live, 2026-11-12)
 - Why: Naufal finds the current public site looks "AI-made / vibe-coded" —
